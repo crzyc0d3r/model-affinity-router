@@ -1,0 +1,34 @@
+# Candidate model catalog used by the selection policy (stage C).
+#
+# Prices are illustrative $ per 1M tokens, chosen so the frontier model is
+# roughly 15x the input price of the cheap model (matching the "15x
+# cheaper LLM" framing this project is modeled on). They are example
+# figures for the simulation, not live vendor pricing.
+#
+# cache_read_multiplier / cache_write_multiplier follow the discount
+# structure described for prompt-cached inference:
+#   cached-read  = 0.1x  of input price  (~90% discount on a warm hit)
+#   cache-write  = 1.25x of input price  (~25% premium to populate the cache)
+models:
+  - name: frontier-large
+    tier: frontier
+    input_price_per_mtok: 15.00
+    output_price_per_mtok: 75.00
+    cache_read_multiplier: 0.1
+    cache_write_multiplier: 1.25
+
+  - name: mid-tier
+    tier: mid
+    input_price_per_mtok: 3.00
+    output_price_per_mtok: 15.00
+    cache_read_multiplier: 0.1
+    cache_write_multiplier: 1.25
+
+  - name: cheap-fast
+    tier: cheap
+    input_price_per_mtok: 1.00
+    output_price_per_mtok: 5.00
+    cache_read_multiplier: 0.1
+    cache_write_multiplier: 1.25
+
+default_fallback: mid-tier
