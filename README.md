@@ -1,12 +1,8 @@
-# model-affinity-router
+# Model affinity for LLM routing
 
-A reference implementation of a production-style LLM request router,
-built to demonstrate a specific, easy-to-miss failure mode: **routing to
-a cheaper model on a per-call basis usually fails to save money**, because
-prompt caching is model-specific, and every model switch throws the warm
-cache away.
+Compare per-request model routing with session affinity. A cheaper model can cost more on a long conversation if switching requires a fresh read of the full history.
 
-## Why naive routing doesn't save money
+## When model switching increases cost
 
 A simple router looks like this: put a classifier in front of the agent,
 send "easy" prompts to a cheap model, send "hard" prompts to an expensive
@@ -37,40 +33,7 @@ not live vendor pricing.
 
 ## The four-stage pipeline
 
-```mermaid
-flowchart LR
-    P[Incoming prompt] --> A
-
-    subgraph A["Stage A - Guardrail filter"]
-        A1[Safety / jailbreak check]
-    end
-
-    A -->|blocked| X[Rejected + logged]
-    A -->|allowed| PIN{Session already\npinned to a model?}
-
-    PIN -->|yes: reuse pin| D
-    PIN -->|no: new task| B
-
-    subgraph B["Stage B - Router model"]
-        B1[Classify domain + complexity]
-    end
-
-    B --> C
-
-    subgraph C["Stage C - Selection policy"]
-        C1[Pick cheapest capable model]
-        C2[Keep runner-up as fallback]
-    end
-
-    C --> D
-
-    subgraph D["Stage D - Model affinity"]
-        D1[Pin winner to session ID]
-    end
-
-    D --> CACHE[Simulated per-session KV cache]
-    CACHE --> COST[Cost calculator]
-```
+![Model affinity for LLM routing · Architecture and data flow](docs/architecture.svg)
 
 Each stage maps directly to a module:
 
@@ -99,16 +62,16 @@ full-price cache write.
 
 | Path                     | Responsibility                                                                 |
 |---------------------------|--------------------------------------------------------------------------------|
-| `router/guardrail.py`     | Stage A - regex-based safety screen                                            |
-| `router/classifier.py`    | Stage B - heuristic task-type / complexity classifier                          |
-| `router/policy.py`        | Stage C - cheapest-capable-model selection with fallback                       |
-| `router/affinity.py`      | Stage D - session-id -> pinned-model table                                     |
-| `router/cache_sim.py`     | Tracks whether consecutive calls in a session share a model (warm vs. cold)     |
-| `router/costing.py`       | Prices a single call given cache warmth and a model's rates                    |
-| `router/pipeline.py`      | `Router` class - wires stages A-D together into `route_request()`              |
-| `models_catalog.yaml`     | Candidate models with tier + pricing (edit this to add/change models)          |
-| `simulate.py`             | Runs a 6-step agent task through both strategies and prints a cost comparison  |
-| `tests/test_pipeline.py`  | Guardrail, policy, affinity, and cache-warmth behavior checks                  |
+| [`router/guardrail.py`](router/guardrail.py)     | Stage A - regex-based safety screen                                            |
+| [`router/classifier.py`](router/classifier.py)    | Stage B - heuristic task-type / complexity classifier                          |
+| [`router/policy.py`](router/policy.py)        | Stage C - cheapest-capable-model selection with fallback                       |
+| [`router/affinity.py`](router/affinity.py)      | Stage D - session-id -> pinned-model table                                     |
+| [`router/cache_sim.py`](router/cache_sim.py)     | Tracks whether consecutive calls in a session share a model (warm vs. cold)     |
+| [`router/costing.py`](router/costing.py)       | Prices a single call given cache warmth and a model's rates                    |
+| [`router/pipeline.py`](router/pipeline.py)      | `Router` class - wires stages A-D together into `route_request()`              |
+| [`models_catalog.yaml`](models_catalog.yaml)     | Candidate models with tier + pricing (edit this to add/change models)          |
+| [`simulate.py`](simulate.py)             | Runs a 6-step agent task through both strategies and prints a cost comparison  |
+| [`tests/test_pipeline.py`](tests/test_pipeline.py)  | Guardrail, policy, affinity, and cache-warmth behavior checks                  |
 
 ## Running it
 
