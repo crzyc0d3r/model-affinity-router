@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="937" height="1299" viewBox="0 0 937 1299" role="img" aria-labelledby="title description">
+  <title id="title">Model affinity for LLM routing · Architecture and data flow</title>
+  <desc id="description">Incoming prompt → Stage A - Guardrail filter. Stage A - Guardrail filter → Rejected + logged (blocked). Stage A - Guardrail filter → Session already pinned to a model? (allowed). Session already pinned to a model? → Stage D - Model affinity (yes: reuse pin). Session already pinned to a model? → Stage B - Router model (no: new task). Stage B - Router model → Stage C - Selection policy. Stage C - Selection policy → Stage D - Model affinity. Stage D - Model affinity → Simulated per-session KV cache. Simulated per-session KV cache → Cost calculator.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-stop" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m17 17 14 14m0-14L17 31"/></g>
+  </defs>
+  <rect x="1" y="1" width="935" height="1297" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="527" y="8" width="350" height="849" rx="17"/>
+    <rect class="panel" x="313" y="874" width="324" height="150" rx="17"/>
+    <rect class="panel" x="156" y="178" width="316" height="150" rx="17"/>
+    <rect class="panel" x="203" y="542" width="270" height="158.01" rx="17"/>
+    <g class="gray"><path d="M314,142.19 C314,148.84 314,156.17 314,163.85" class="edge-bg"/><path d="M314,142.19 C314,148.84 314,156.17 314,163.85" class="edge"/><polygon class="arrow" points="317.61,163.77 314,174.07 310.4,163.77"/></g>
+    <g class="red"><path d="M339,328 C348.16,347.42 358.44,369.22 367.29,387.98" class="edge-bg"/><path d="M339,328 C348.16,347.42 358.44,369.22 367.29,387.98" class="edge"/><polygon class="arrow" points="370.49,386.3 371.62,397.15 363.97,389.38"/></g>
+    <g class="green"><path d="M250,328 C226.77,347.24 200.71,368.82 178.2,387.46" class="edge-bg"/><path d="M250,328 C226.77,347.24 200.71,368.82 178.2,387.46" class="edge"/><polygon class="arrow" points="180.5,390.23 170.27,394.03 175.91,384.68"/></g>
+    <g class="green"><path d="M126.39,473.42 C133.98,526.91 153.2,626.82 197,700.01 234.01,761.83 288.82,819.09 340.02,864.74" class="edge-bg"/><path d="M126.39,473.42 C133.98,526.91 153.2,626.82 197,700.01 234.01,761.83 288.82,819.09 340.02,864.74" class="edge"/><polygon class="arrow" points="342.25,861.89 347.59,871.41 337.48,867.3"/></g>
+    <g class="red"><path d="M161.12,473.13 C178.89,490 200.94,510.92 223.37,532.21" class="edge-bg"/><path d="M161.12,473.13 C178.89,490 200.94,510.92 223.37,532.21" class="edge"/><polygon class="arrow" points="225.85,529.59 230.84,539.3 220.89,534.82"/></g>
+    <g class="gray"><path d="M468.49,700 C483.43,706.53 498.88,713.28 514.38,720.05" class="edge-bg"/><path d="M468.49,700 C483.43,706.53 498.88,713.28 514.38,720.05" class="edge"/><polygon class="arrow" points="515.4,716.56 523.4,723.99 512.52,723.17"/></g>
+    <g class="gray"><path d="M629.09,857 C625.13,859.88 621.08,862.82 616.99,865.79" class="edge-bg"/><path d="M629.09,857 C625.13,859.88 621.08,862.82 616.99,865.79" class="edge"/><polygon class="arrow" points="619.33,868.55 608.88,871.69 615.09,862.72"/></g>
+    <g class="gray"><path d="M475,1024 C475,1029.93 475,1035.97 475,1041.88" class="edge-bg"/><path d="M475,1024 C475,1029.93 475,1035.97 475,1041.88" class="edge"/><polygon class="arrow" points="478.61,1041.6 475,1051.9 471.4,1041.6"/></g>
+    <g class="gray"><path d="M475,1132.34 C475,1142.55 475,1153.75 475,1164.44" class="edge-bg"/><path d="M475,1132.34 C475,1142.55 475,1153.75 475,1164.44" class="edge"/><polygon class="arrow" points="478.61,1164.34 475,1174.64 471.4,1164.34"/></g>
+    <rect fill="var(--cluster)" x="198" y="182" width="232" height="34" rx="8"/><text x="314" y="204.6" class="head">Stage A - Guardrail filter</text>
+    <rect fill="var(--cluster)" x="226" y="546" width="224" height="34" rx="8"/><text x="338" y="568.6" class="head">Stage B - Router model</text>
+    <rect fill="var(--cluster)" x="582" y="12" width="240" height="34" rx="8"/><text x="702" y="34.6" class="head">Stage C - Selection policy</text>
+    <rect fill="var(--cluster)" x="360.5" y="878" width="229" height="34" rx="8"/><text x="475" y="900.6" class="head">Stage D - Model affinity</text>
+    <g class="blue"><rect class="node" x="199.5" y="74" width="229" height="68" rx="14"/><circle class="well" cx="230.5" cy="108" r="20"/><use xlink:href="#i-doc" transform="translate(217.3,94.8) scale(.55)"/><text x="335" y="114" class="main">Incoming prompt</text></g>
+    <g class="violet"><rect class="node" x="176" y="240" width="276" height="68" rx="14"/><circle class="well" cx="207" cy="274" r="20"/><use xlink:href="#i-shield" transform="translate(193.8,260.8) scale(.55)"/><text x="335" y="280" class="main">Safety / jailbreak check</text></g>
+    <g class="red"><rect class="node" x="271" y="401" width="236" height="68" rx="14"/><circle class="well" cx="302" cy="435" r="20"/><use xlink:href="#i-stop" transform="translate(288.8,421.8) scale(.55)"/><text x="410" y="441" class="main">Rejected + logged</text></g>
+    <g class="amber"><rect class="node" x="0" y="397" width="244" height="76" rx="14"/><circle class="well" cx="31" cy="435" r="20"/><use xlink:href="#i-split" transform="translate(17.8,421.8) scale(.55)"/><text x="143" y="429.5" class="main">Session already</text><text x="143" y="452.5" class="sub">pinned to a model?</text></g>
+    <g class="blue"><rect class="node" x="222.5" y="604" width="231" height="76" rx="14"/><circle class="well" cx="253.5" cy="642" r="20"/><use xlink:href="#i-doc" transform="translate(240.3,628.8) scale(.55)"/><text x="359" y="636.5" class="main">Classify domain +</text><text x="359" y="659.5" class="main">complexity</text></g>
+    <g class="violet"><rect class="node" x="569" y="70" width="266" height="76" rx="14"/><circle class="well" cx="600" cy="108" r="20"/><use xlink:href="#i-chip" transform="translate(586.8,94.8) scale(.55)"/><text x="723" y="102.5" class="main">Pick cheapest capable</text><text x="723" y="125.5" class="main">model</text></g>
+    <g class="blue"><rect class="node" x="547.5" y="769" width="309" height="68" rx="14"/><circle class="well" cx="578.5" cy="803" r="20"/><use xlink:href="#i-doc" transform="translate(565.3,789.8) scale(.55)"/><text x="723" y="809" class="main">Keep runner-up as fallback</text></g>
+    <g class="blue"><rect class="node" x="333" y="936" width="284" height="68" rx="14"/><circle class="well" cx="364" cy="970" r="20"/><use xlink:href="#i-doc" transform="translate(350.8,956.8) scale(.55)"/><text x="496" y="976" class="main">Pin winner to session ID</text></g>
+    <g class="green"><rect class="node" x="326.5" y="1056" width="297" height="76" rx="14"/><circle class="well" cx="357.5" cy="1094" r="20"/><use xlink:href="#i-db" transform="translate(344.3,1080.8) scale(.55)"/><text x="496" y="1088.5" class="main">Simulated per-session KV</text><text x="496" y="1111.5" class="main">cache</text></g>
+    <g class="green"><rect class="node" x="372.5" y="1179" width="205" height="68" rx="14"/><circle class="well" cx="403.5" cy="1213" r="20"/><use xlink:href="#i-check" transform="translate(390.3,1199.8) scale(.55)"/><text x="496" y="1219" class="main">Cost calculator</text></g>
+    <g class="red"><rect class="pill" x="364.42" y="340" width="83" height="30" rx="10"/><text x="405.92" y="360.6" class="badge">blocked</text></g>
+    <g class="green"><rect class="pill" x="239.2" y="340" width="83" height="30" rx="10"/><text x="280.7" y="360.6" class="badge">allowed</text></g>
+    <g class="green"><rect class="pill" x="232.08" y="712.01" width="127" height="30" rx="10"/><text x="295.58" y="732.61" class="badge">yes: reuse pin</text></g>
+    <g class="red"><rect class="pill" x="227.52" y="500" width="119" height="30" rx="10"/><text x="287.02" y="520.6" class="badge">no: new task</text></g>
+  </g>
+</svg>
